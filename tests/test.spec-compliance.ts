@@ -9,8 +9,8 @@ const toLayout = (structure: any) => {
 };
 
 describe("layout", () => {
-    describe("spec compliance gaps", () => {
-        it("uses a non-CSS default flex-shrink behavior for regular flex items", () => {
+    describe("spec compliance", () => {
+        it("uses CSS-like default flex-shrink behavior for regular flex items", () => {
             const root = toLayout({
                 w: 200,
                 h: 100,
@@ -20,11 +20,10 @@ describe("layout", () => {
 
             const widths = root.children.map((child) => child.getLayoutW());
 
-            chai.assert.deepEqual(widths, [150, 150]);
-            chai.assert.notDeepEqual(widths, [100, 100]);
+            chai.assert.deepEqual(widths, [100, 100]);
         });
 
-        it("ignores flex item order, so source order is kept", () => {
+        it("supports flex item order", () => {
             const root = toLayout({
                 w: 300,
                 h: 100,
@@ -35,14 +34,12 @@ describe("layout", () => {
                     { w: 30, h: 20 },
                 ],
             });
-
             const xs = root.children.map((child) => child.getLayoutX());
 
-            chai.assert.deepEqual(xs, [0, 100, 150]);
-            chai.assert.notDeepEqual(xs, [80, 0, 50]);
+            chai.assert.deepEqual(xs, [80, 0, 50]);
         });
 
-        it("ignores flex-basis on flex items", () => {
+        it("supports flex-basis on flex items", () => {
             const root = toLayout({
                 w: 300,
                 h: 100,
@@ -53,10 +50,8 @@ describe("layout", () => {
             const widths = root.children.map((child) => child.getLayoutW());
             const xs = root.children.map((child) => child.getLayoutX());
 
-            chai.assert.deepEqual(widths, [50, 50]);
-            chai.assert.deepEqual(xs, [0, 50]);
-            chai.assert.notDeepEqual(widths, [120, 50]);
-            chai.assert.notDeepEqual(xs, [0, 120]);
+            chai.assert.deepEqual(widths, [120, 50]);
+            chai.assert.deepEqual(xs, [0, 120]);
         });
     });
 });

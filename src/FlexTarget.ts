@@ -484,6 +484,8 @@ export class FlexTarget implements FlexSubject {
         return {
             grow: flexItem.grow,
             shrink: flexItem.shrink,
+            order: flexItem.order,
+            flexBasis: flexItem.flexBasis,
             alignSelf: flexItem.alignSelf,
         };
     }

@@ -292,19 +292,20 @@ export class FlexNode {
     }
 
     private getFlexItems(): FlexNode[] {
-        const items = [];
+        const items: { item: FlexNode; index: number; order: number }[] = [];
         const children = this.getChildren();
         if (children) {
             for (let i = 0, n = children.length; i < n; i++) {
                 const item = children[i];
                 if (item.subject.isDisplayed()) {
                     if (item.isFlexItemEnabled()) {
-                        items.push(item);
+                        items.push({ item, index: i, order: item.flexItem.order });
                     }
                 }
             }
         }
-        return items;
+        items.sort((a, b) => a.order - b.order || a.index - b.index);
+        return items.map((entry) => entry.item);
     }
 
     public changedChildren() {
