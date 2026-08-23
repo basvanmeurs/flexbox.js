@@ -299,7 +299,8 @@ export class FlexNode {
                 const item = children[i];
                 if (item.subject.isDisplayed()) {
                     if (item.isFlexItemEnabled()) {
-                        items.push({ item, index: i, order: item.flexItem.order });
+                        const flexItem = item.flexItem;
+                        items.push({ item, index: i, order: flexItem.order });
                     }
                 }
             }
@@ -656,8 +657,17 @@ export class FlexNode {
         if (this.isFlexEnabled()) {
             return this.flex.layout.getAxisMinLineSize(horizontal);
         } else {
-            const isShrinkable = this.flexItem!.shrink !== 0;
+            const flexItem = this.flexItem!;
+            const isShrinkable = flexItem.shrink !== 0;
             if (isShrinkable) {
+                if (flexItem.isAutoShrink()) {
+                    const flexParent = this.flexParent;
+                    const isNestedInsideFlexItem = !!(flexParent && !flexParent.isLayoutRoot());
+                    if (isNestedInsideFlexItem) {
+                        // TODO: Remove this carve-out when nested auto-shrink min-size semantics are fully implemented.
+                        return this.getRelAxisSize(horizontal);
+                    }
+                }
                 return 0;
             } else {
                 return this.getRelAxisSize(horizontal);

@@ -82,14 +82,13 @@ export class FlexItem {
     }
 
     private getDefaultShrink() {
-        if (this.node.isFlexEnabled()) {
-            return 1;
-        }
-        const flexParent = this.node.flexParent;
-        if (flexParent && flexParent.isLayoutRoot()) {
-            return 1;
-        }
-        return 0;
+        // CSS defaults flex-shrink to 1 for flex items. We mirror that whenever this item has a flex parent.
+        return this.node.flexParent ? 1 : 0;
+    }
+
+    /** @internal */
+    isAutoShrink() {
+        return this._shrink === FlexItem.SHRINK_AUTO;
     }
 
     get order() {
@@ -264,6 +263,7 @@ export class FlexItem {
     }
 
     private getAxisBasisSize(horizontal: boolean) {
+        // flex-basis applies on the main axis only.
         if (this.container && this.container.horizontal === horizontal && this._flexBasis !== undefined) {
             return this._flexBasis;
         }
