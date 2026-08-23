@@ -664,7 +664,7 @@ export class FlexNode {
                     const flexParent = this.flexParent;
                     const isNestedInsideFlexItem = !!(flexParent && !flexParent.isLayoutRoot());
                     if (isNestedInsideFlexItem) {
-                        // TODO: Remove this carve-out when nested auto-shrink min-size semantics are fully implemented.
+                        // Keep intrinsic axis size for nested auto-shrink items to avoid collapsing intermediary containers.
                         return this.getRelAxisSize(horizontal);
                     }
                 }
