@@ -97,5 +97,168 @@ describe("layout", () => {
             chai.assert.deepEqual(heights, [120, 50]);
             chai.assert.deepEqual(ys, [0, 120]);
         });
+
+        describe("WPT-style matrix", () => {
+            [
+                {
+                    direction: "row",
+                    rootSize: { w: 200, h: 100 },
+                    children: [{ w: 150, h: 20 }, { w: 150, h: 30 }],
+                    expectedMainSizes: [100, 100],
+                    expectedMainOffsets: [0, 100],
+                    sizeGetter: "getLayoutW",
+                    offsetGetter: "getLayoutX",
+                },
+                {
+                    direction: "row-reverse",
+                    rootSize: { w: 200, h: 100 },
+                    children: [{ w: 150, h: 20 }, { w: 150, h: 30 }],
+                    expectedMainSizes: [100, 100],
+                    expectedMainOffsets: [100, 0],
+                    sizeGetter: "getLayoutW",
+                    offsetGetter: "getLayoutX",
+                },
+                {
+                    direction: "column",
+                    rootSize: { w: 100, h: 200 },
+                    children: [{ w: 50, h: 150 }, { w: 60, h: 150 }],
+                    expectedMainSizes: [100, 100],
+                    expectedMainOffsets: [0, 100],
+                    sizeGetter: "getLayoutH",
+                    offsetGetter: "getLayoutY",
+                },
+                {
+                    direction: "column-reverse",
+                    rootSize: { w: 100, h: 200 },
+                    children: [{ w: 50, h: 150 }, { w: 60, h: 150 }],
+                    expectedMainSizes: [100, 100],
+                    expectedMainOffsets: [100, 0],
+                    sizeGetter: "getLayoutH",
+                    offsetGetter: "getLayoutY",
+                },
+            ].forEach((matrixCase) => {
+                it(`uses CSS default flex-shrink:1 (${matrixCase.direction})`, () => {
+                    const root = toLayout({
+                        ...matrixCase.rootSize,
+                        flex: { enabled: true, direction: matrixCase.direction },
+                        children: matrixCase.children,
+                    });
+
+                    const sizes = root.children.map((child) => child[matrixCase.sizeGetter]());
+                    const offsets = root.children.map((child) => child[matrixCase.offsetGetter]());
+
+                    chai.assert.deepEqual(sizes, matrixCase.expectedMainSizes);
+                    chai.assert.deepEqual(offsets, matrixCase.expectedMainOffsets);
+                });
+            });
+
+            [
+                {
+                    direction: "row",
+                    expectedMainOffsets: [80, 0, 50],
+                    offsetGetter: "getLayoutX",
+                },
+                {
+                    direction: "row-reverse",
+                    expectedMainOffsets: [120, 250, 220],
+                    offsetGetter: "getLayoutX",
+                },
+                {
+                    direction: "column",
+                    expectedMainOffsets: [70, 0, 30],
+                    offsetGetter: "getLayoutY",
+                },
+                {
+                    direction: "column-reverse",
+                    expectedMainOffsets: [210, 270, 230],
+                    offsetGetter: "getLayoutY",
+                },
+            ].forEach((matrixCase) => {
+                it(`applies order before visual main-axis placement (${matrixCase.direction})`, () => {
+                    const root = toLayout({
+                        w: 300,
+                        h: 300,
+                        flex: { enabled: true, direction: matrixCase.direction },
+                        children: [
+                            { w: 100, h: 20, flexItem: { order: 2 } },
+                            { w: 50, h: 30, flexItem: { order: -1 } },
+                            { w: 30, h: 40 },
+                        ],
+                    });
+
+                    const offsets = root.children.map((child) => child[matrixCase.offsetGetter]());
+
+                    chai.assert.deepEqual(offsets, matrixCase.expectedMainOffsets);
+                });
+            });
+
+            [
+                {
+                    direction: "row",
+                    rootSize: { w: 300, h: 100 },
+                    expectedMainSizes: [120, 70],
+                    expectedMainOffsets: [0, 120],
+                    sizeGetter: "getLayoutW",
+                    offsetGetter: "getLayoutX",
+                },
+                {
+                    direction: "row-reverse",
+                    rootSize: { w: 300, h: 100 },
+                    expectedMainSizes: [120, 70],
+                    expectedMainOffsets: [180, 110],
+                    sizeGetter: "getLayoutW",
+                    offsetGetter: "getLayoutX",
+                },
+                {
+                    direction: "column",
+                    rootSize: { w: 100, h: 300 },
+                    expectedMainSizes: [120, 30],
+                    expectedMainOffsets: [0, 120],
+                    sizeGetter: "getLayoutH",
+                    offsetGetter: "getLayoutY",
+                },
+                {
+                    direction: "column-reverse",
+                    rootSize: { w: 100, h: 300 },
+                    expectedMainSizes: [120, 30],
+                    expectedMainOffsets: [180, 150],
+                    sizeGetter: "getLayoutH",
+                    offsetGetter: "getLayoutY",
+                },
+            ].forEach((matrixCase) => {
+                it(`uses flex-basis as main-axis base size (${matrixCase.direction})`, () => {
+                    const root = toLayout({
+                        ...matrixCase.rootSize,
+                        flex: { enabled: true, direction: matrixCase.direction },
+                        children: [{ w: 50, h: 20, flexItem: { flexBasis: 120 } }, { w: 70, h: 30 }],
+                    });
+
+                    const sizes = root.children.map((child) => child[matrixCase.sizeGetter]());
+                    const offsets = root.children.map((child) => child[matrixCase.offsetGetter]());
+
+                    chai.assert.deepEqual(sizes, matrixCase.expectedMainSizes);
+                    chai.assert.deepEqual(offsets, matrixCase.expectedMainOffsets);
+                });
+            });
+
+            it("weights shrink by flex-shrink factors", () => {
+                const root = toLayout({
+                    w: 240,
+                    h: 100,
+                    flex: { enabled: true },
+                    children: [
+                        { w: 120, h: 20, flexItem: { shrink: 1 } },
+                        { w: 120, h: 20, flexItem: { shrink: 2 } },
+                        { w: 120, h: 20, flexItem: { shrink: 0 } },
+                    ],
+                });
+
+                const widths = root.children.map((child) => child.getLayoutW());
+                const xs = root.children.map((child) => child.getLayoutX());
+
+                chai.assert.deepEqual(widths, [80, 40, 120]);
+                chai.assert.deepEqual(xs, [0, 80, 120]);
+            });
+        });
     });
 });
