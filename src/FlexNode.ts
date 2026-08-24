@@ -292,19 +292,21 @@ export class FlexNode {
     }
 
     private getFlexItems(): FlexNode[] {
-        const items = [];
+        const items: { item: FlexNode; index: number; order: number }[] = [];
         const children = this.getChildren();
         if (children) {
             for (let i = 0, n = children.length; i < n; i++) {
                 const item = children[i];
                 if (item.subject.isDisplayed()) {
                     if (item.isFlexItemEnabled()) {
-                        items.push(item);
+                        const flexItem = item.flexItem;
+                        items.push({ item, index: i, order: flexItem.order });
                     }
                 }
             }
         }
-        return items;
+        items.sort((a, b) => a.order - b.order || a.index - b.index);
+        return items.map((entry) => entry.item);
     }
 
     public changedChildren() {
@@ -655,8 +657,17 @@ export class FlexNode {
         if (this.isFlexEnabled()) {
             return this.flex.layout.getAxisMinLineSize(horizontal);
         } else {
-            const isShrinkable = this.flexItem!.shrink !== 0;
+            const flexItem = this.flexItem!;
+            const isShrinkable = flexItem.shrink !== 0;
             if (isShrinkable) {
+                if (flexItem.isAutoShrink()) {
+                    const flexParent = this.flexParent;
+                    const isNestedInsideFlexItem = !!(flexParent && !flexParent.isLayoutRoot());
+                    if (isNestedInsideFlexItem) {
+                        // Keep intrinsic axis size for nested auto-shrink items to avoid collapsing intermediary containers.
+                        return this.getRelAxisSize(horizontal);
+                    }
+                }
                 return 0;
             } else {
                 return this.getRelAxisSize(horizontal);

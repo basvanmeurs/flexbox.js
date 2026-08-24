@@ -8,6 +8,8 @@ export class FlexItem {
 
     private _grow: number = 0;
     private _shrink: number = FlexItem.SHRINK_AUTO;
+    private _order: number = 0;
+    private _flexBasis?: number;
     private _alignSelf?: AlignItemsMode;
 
     private _minWidth: number = 0;
@@ -80,12 +82,42 @@ export class FlexItem {
     }
 
     private getDefaultShrink() {
-        if (this.node.isFlexEnabled()) {
-            return 1;
-        } else {
-            // All non-flex containers are absolutely positioned items with fixed dimensions, and by default not shrinkable.
-            return 0;
+        // CSS defaults flex-shrink to 1 for flex items. We mirror that whenever this item has a flex parent.
+        return this.node.flexParent ? 1 : 0;
+    }
+
+    /** @internal */
+    isAutoShrink() {
+        return this._shrink === FlexItem.SHRINK_AUTO;
+    }
+
+    get order() {
+        return this._order;
+    }
+
+    set order(v: number) {
+        if (this._order === v) return;
+
+        this._order = v;
+
+        const flexParent = this.node.flexParent;
+        if (flexParent) {
+            // Changing order affects line item ordering, so we need to clear the cached item list.
+            flexParent.changedChildren();
         }
+    }
+
+    get flexBasis() {
+        return this._flexBasis;
+    }
+
+    set flexBasis(v: number | undefined) {
+        const basis = v === undefined ? undefined : Math.max(0, v);
+        if (this._flexBasis === basis) return;
+
+        this._flexBasis = basis;
+
+        this._changed();
     }
 
     get alignSelf(): AlignItemsMode | undefined {
@@ -209,7 +241,7 @@ export class FlexItem {
     }
 
     private resetHorizontalAxisLayoutSize() {
-        let w = this.node.getRelAxisSize(true);
+        let w = this.getAxisBasisSize(true);
         if (this._minWidth) {
             w = Math.max(this._minWidth, w);
         }
@@ -220,7 +252,7 @@ export class FlexItem {
     }
 
     private resetVerticalAxisLayoutSize() {
-        let h = this.node.getRelAxisSize(false);
+        let h = this.getAxisBasisSize(false);
         if (this._minHeight) {
             h = Math.max(this._minHeight, h);
         }
@@ -228,6 +260,14 @@ export class FlexItem {
             h = Math.min(this._maxHeight, h);
         }
         this.node.setAxisLayoutSize(false, h);
+    }
+
+    private getAxisBasisSize(horizontal: boolean) {
+        // flex-basis applies on the main axis only.
+        if (this.container && this.container.horizontal === horizontal && this._flexBasis !== undefined) {
+            return this._flexBasis;
+        }
+        return this.node.getRelAxisSize(horizontal);
     }
 
     getCrossAxisMinSizeSetting() {

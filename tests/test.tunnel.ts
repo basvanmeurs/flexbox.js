@@ -203,8 +203,8 @@ describe("tunnel", () => {
             subject.skipInLayout = false;
 
             root.r = [0, 0, 1200, 200];
-            subject.r = [100, 100, 1200, 0];
-            nested.r = [0, 0, 1200, 0];
+            subject.r = [100, 100, 1000, 0];
+            nested.r = [0, 0, 1000, 0];
             abs.r = [0, 0, 1200, 200];
             deepChildItems[0].r = [0, 0, 100, 300];
             deepChildItems[1].r = [0, 0, 100, 100];
@@ -216,10 +216,10 @@ describe("tunnel", () => {
             nested.skipInLayout = false;
             nested.flex.enabled = true;
 
-            nested.r = [0, 0, 1200, 0];
-            deepChildItems[0].r = [100, 5, 630, 300];
-            deepChildItems[1].r = [850, 50, 100, 100];
-            deepChildItems[2].r = [1000, 0, 150, 150];
+            nested.r = [0, 0, 1000, 0];
+            deepChildItems[0].r = [100, 5, 430, 300];
+            deepChildItems[1].r = [650, 50, 100, 100];
+            deepChildItems[2].r = [800, 0, 150, 150];
             return { layouts: [nested] };
         });
     });

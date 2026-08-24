@@ -135,10 +135,10 @@ This feature was built to enable another framework to expose a flex layoutable t
 | -------- | ---- | -------------- |----|
 | `enabled` | `true,false` | | If disabled, this item will not affect the flex layout and will be positioned absolutely |
 | `grow`| `number` | `flex-grow` | |
-| `shrink`| `number` | `flex-shrink` | The default value is 0 (in CSS it defaults to 1) |
+| `shrink`| `number` | `flex-shrink` | Defaults to 1 for regular flex items |
+| `order`| `number` | `order` | |
+| `flexBasis`| `number` | `flex-basis` | in pixels |
 | `alignSelf` | `'flex-start','flex-end','center','stretch'` | `align-self` | |
-|  |  | `order` | Not supported |
-|  |  | `flex-basis` | Not supported (behavior is always as `flex-basis:auto`) |
 | `minWidth` | `number` | `min-width` | in pixels |
 | `maxWidth` | `number` | `max-width` | in pixels |
 | `minHeight` | `number` | `min-height` | in pixels |
